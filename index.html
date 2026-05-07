@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prezenta Angajati 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3352;
+    --accent: #4f6ef7;
+    --text: #e8eaf6;
+    --text-muted: #7880a0;
+    --green-dark: #1b5e3b;
+    --green-light: #2e7d52;
+    --red: #8b1a1a;
+    --yellow: #7a5f00;
+    --purple: #4a1d7a;
+    --week-header: #1e2438;
+    --col-w: calc((100vw - 220px - 4rem) / 5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #0d0f18;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    flex-wrap: wrap;
+  }
+  .topbar h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+  .tab-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--surface2); color: var(--text); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .save-btn {
+    padding: 10px 28px;
+    background: #2ecc71;
+    color: #0a1a10;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    box-shadow: 0 0 16px rgba(46,204,113,0.3);
+    white-space: nowrap;
+  }
+  .save-btn:hover { background: #27ae60; box-shadow: 0 0 24px rgba(46,204,113,0.5); transform: scale(1.03); }
+  .save-btn:active { transform: scale(0.98); }
+  .save-indicator {
+    font-size: 0.75rem;
+    color: #2ecc71;
+    opacity: 0;
+    transition: opacity 0.4s;
+    white-space: nowrap;
+  }
+  .save-indicator.show { opacity: 1; }
+
+  .month-sheet { display: none; padding: 1.5rem; }
+  .month-sheet.active { display: block; }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  col.name-col { width: 200px; }
+  col.day-col  { width: auto; }
+
+  .week-group-header td {
+    background: var(--week-header);
+    border-top: 3px solid var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+  }
+  .week-group-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+  }
+  .week-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .week-absent-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(139,26,26,0.18);
+    border: 1px solid #8b1a1a;
+    border-radius: 6px;
+    padding: 5px 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+    user-select: none;
+  }
+  .week-absent-check:hover { background: rgba(139,26,26,0.32); }
+  .week-absent-check input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #e74c3c;
+    cursor: pointer;
+  }
+  .week-absent-check label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #e74c3c;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .date-header-row th {
+    background: #161924;
+    border-bottom: 2px solid var(--accent);
+    border-right: 1px solid var(--border);
+    padding: 12px 8px 10px;
+    text-align: center;
+    vertical-align: bottom;
+  }
+  .date-header-row th.name-th {
+    text-align: left;
+    padding-left: 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-right: 2px solid var(--accent);
+  }
+  .day-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+  }
+  .day-date {
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-weight: 600;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .spacer-row td {
+    height: 10px;
+    background: var(--bg);
+    border: none;
+  }
+
+  .data-row td {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    padding: 0;
+  }
+  .data-row td.name-cell {
+    border-right: 2px solid var(--accent);
+    background: var(--surface);
+    padding: 10px 12px 10px 16px;
+    vertical-align: middle;
+  }
+  .data-row:hover td.name-cell { background: var(--surface2); }
+  .name-text {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .data-row.name-sep td {
+    border-bottom: 2px solid var(--border);
+  }
+
+  .cell-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 6px;
+    min-height: 72px;
+  }
+  .cell-select {
+    width: 100%;
+    padding: 7px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237880a0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 26px;
+  }
+  .cell-select:focus { border-color: var(--accent); }
+  .cell-select option { background: #1a1d27; font-size: 0.9rem; }
+
+  .cell-select.s-dimineata  { background-color: var(--green-dark); color: #a8f5c8; border-color: #2ecc71; }
+  .cell-select.s-dupamasa   { background-color: var(--green-light); color: #c8ffd4; border-color: #27ae60; }
+  .cell-select.s-absent     { background-color: var(--red);   color: #ffb3b3; border-color: #e74c3c; }
+  .cell-select.s-nustie     { background-color: var(--yellow); color: #ffe599; border-color: #f1c40f; }
+  .cell-select.s-programat  { background-color: var(--purple); color: #d5b3ff; border-color: #9b59b6; }
+
+  .cell-note {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-top: 1px dashed var(--border);
+    color: var(--text-muted);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.8rem;
+    padding: 4px 2px;
+    resize: none;
+    outline: none;
+    min-height: 30px;
+    transition: color 0.2s;
+  }
+  .cell-note:focus { color: var(--text); border-top-color: var(--accent); }
+  .cell-note::placeholder { color: #3a3f5c; }
+
+  .data-row:nth-child(even) td:not(.name-cell) { background: rgba(255,255,255,0.015); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>PREZENTA 2026</h1>
+  <div class="tabs" id="tabs"></div>
+  <button class="save-btn" onclick="saveData()">SALVEAZA</button>
+  <span class="save-indicator" id="saveInd">Salvat!</span>
+</div>
+
+<div id="sheets"></div>
+
+<script>
+// ── UPDATED: Lucian Rus -> Lucian Farcas ──────────────────────────
+const NAMES = [
+  'Lucian Farcas','Vlad Popa','Stefan Incze','Andrei Vinca',
+  'Silviu Bob','Andrei Marcu','Tudor Mocan','Cristi Moldovan'
+];
+
+const MONTHS_RO = [
+  'Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie',
+  'Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'
+];
+
+const DAYS_RO = ['Duminica','Luni','Marti','Miercuri','Joi','Vineri','Sambata'];
+
+const OPTS = [
+  { val:'',          label:'-- Selecteaza --', cls:'' },
+  { val:'dimineata', label:'Dimineata',         cls:'s-dimineata' },
+  { val:'dupamasa',  label:'Dupa-masa',         cls:'s-dupamasa'  },
+  { val:'absent',    label:'Absent',            cls:'s-absent'    },
+  { val:'nustie',    label:'Nu stie',           cls:'s-nustie'    },
+  { val:'programat', label:'Programat',         cls:'s-programat' },
+];
+
+const STORAGE_KEY = 'prezenta_2026_v3';
+let appData = {};
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) appData = JSON.parse(raw);
+  } catch(e) { appData = {}; }
+}
+
+function saveData() {
+  collectCurrentValues();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  const ind = document.getElementById('saveInd');
+  ind.classList.add('show');
+  setTimeout(() => ind.classList.remove('show'), 2500);
+}
+
+function collectCurrentValues() {
+  document.querySelectorAll('.cell-select').forEach(sel => {
+    const k = sel.dataset.key;
+    if (k) {
+      if (!appData[k]) appData[k] = {};
+      appData[k].val = sel.value;
+    }
+  });
+  document.querySelectorAll('.cell-note').forEach(ta => {
+    const k = ta.dataset.key;
+    if (k) {
+      if (!appData[k]) appData[k] = {};
+      appData[k].note = ta.value;
+    }
+  });
+}
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+
+function getWorkdaysOfMonth(year, month) {
+  const days = [];
+  const d = new Date(year, month, 1);
+  while (d.getMonth() === month) {
+    const dow = d.getDay();
+    if (dow >= 1 && dow <= 5) days.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return days;
+}
+
+function groupByWeek(days) {
+  const weeks = [];
+  let current = null, currentWeek = -1;
+  days.forEach(d => {
+    const week = getWeekNumber(d);
+    if (week !== currentWeek) {
+      current = [];
+      weeks.push(current);
+      currentWeek = week;
+    }
+    current.push(d);
+  });
+  return weeks;
+}
+
+function getWeekNumber(d) {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+}
+
+function buildSelect(key) {
+  const stored = (appData[key] || {}).val || '';
+  const cls = stored ? (OPTS.find(o=>o.val===stored)||{}).cls||'' : '';
+  const html = `<select class="cell-select ${cls}" data-key="${key}">
+    ${OPTS.map(o=>`<option value="${o.val}"${stored===o.val?' selected':''}>${o.label}</option>`).join('')}
+  </select>`;
+  return html;
+}
+
+function buildNote(key) {
+  const stored = (appData[key] || {}).note || '';
+  return `<textarea class="cell-note" data-key="${key}" placeholder="Nota...">${stored}</textarea>`;
+}
+
+function buildMonth(year, monthIdx) {
+  const days = getWorkdaysOfMonth(year, monthIdx);
+  const weeks = groupByWeek(days);
+
+  let html = `<div class="table-wrap"><table>
+    <colgroup>
+      <col class="name-col">
+      <col class="day-col"><col class="day-col"><col class="day-col"><col class="day-col"><col class="day-col">
+    </colgroup>`;
+
+  let weekNum = 0;
+  weeks.forEach((weekDays, wi) => {
+    weekNum++;
+    const firstD = weekDays[0];
+    const lastD  = weekDays[weekDays.length-1];
+    const rangeLabel = `${pad2(firstD.getDate())}.${pad2(firstD.getMonth()+1)} - ${pad2(lastD.getDate())}.${pad2(lastD.getMonth()+1)}`;
+    const wkId = `wk_${year}_${monthIdx}_${wi}`;
+
+    html += `<tr class="week-group-header">
+      <td colspan="6">
+        <div class="week-group-inner">
+          <span class="week-label">Saptamana ${weekNum} &nbsp;|&nbsp; ${rangeLabel}</span>
+          <div class="week-absent-check" onclick="toggleWeekAbsent('${wkId}',${year},${monthIdx},${wi})">
+            <input type="checkbox" id="${wkId}_cb">
+            <label for="${wkId}_cb">Toti absenti in aceasta saptamana</label>
+          </div>
+        </div>
+      </td>
+    </tr>`;
+
+    html += `<tr class="date-header-row">
+      <th class="name-th">Angajat</th>`;
+    for (let di = 0; di < 5; di++) {
+      if (weekDays[di]) {
+        const d = weekDays[di];
+        const dname = DAYS_RO[d.getDay()];
+        const ddate = `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}`;
+        html += `<th><span class="day-name">${dname}</span><span class="day-date">${ddate}</span></th>`;
+      } else {
+        html += `<th></th>`;
+      }
+    }
+    html += `</tr>`;
+
+    html += `<tr class="spacer-row"><td colspan="6"></td></tr>`;
+
+    NAMES.forEach((name, ni) => {
+      const isLast = ni === NAMES.length - 1;
+      html += `<tr class="data-row${isLast ? ' name-sep':''}" data-week="${wkId}" data-name="${ni}">
+        <td class="name-cell"><span class="name-text">${name}</span></td>`;
+      for (let di = 0; di < 5; di++) {
+        if (weekDays[di]) {
+          const d = weekDays[di];
+          const key = `${year}_${monthIdx}_${d.getDate()}_${ni}`;
+          html += `<td><div class="cell-inner">${buildSelect(key)}${buildNote(key)}</div></td>`;
+        } else {
+          html += `<td></td>`;
+        }
+      }
+      html += `</tr>`;
+    });
+  });
+
+  html += `</table></div>`;
+  return html;
+}
+
+function toggleWeekAbsent(wkId, year, monthIdx, wi) {
+  const cb = document.getElementById(wkId + '_cb');
+  const isChecked = cb.checked;
+  const rows = document.querySelectorAll(`tr[data-week="${wkId}"]`);
+
+  rows.forEach(row => {
+    row.querySelectorAll('.cell-select').forEach(sel => {
+      sel.value = isChecked ? 'absent' : '';
+      applySelectColor(sel);
+      const k = sel.dataset.key;
+      if (k) {
+        if (!appData[k]) appData[k] = {};
+        appData[k].val = sel.value;
+      }
+    });
+  });
+}
+
+function applySelectColor(sel) {
+  sel.className = 'cell-select';
+  const found = OPTS.find(o => o.val === sel.value);
+  if (found && found.cls) sel.classList.add(found.cls);
+}
+
+function init() {
+  loadData();
+  const tabsEl   = document.getElementById('tabs');
+  const sheetsEl = document.getElementById('sheets');
+  const YEAR = 2026;
+
+  MONTHS_RO.forEach((mname, mi) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (mi===0?' active':'');
+    btn.textContent = mname;
+    btn.onclick = () => switchTab(mi);
+    tabsEl.appendChild(btn);
+
+    const sheet = document.createElement('div');
+    sheet.className = 'month-sheet' + (mi===0?' active':'');
+    sheet.id = `sheet_${mi}`;
+    sheet.innerHTML = buildMonth(YEAR, mi);
+    sheetsEl.appendChild(sheet);
+  });
+
+  document.addEventListener('change', e => {
+    if (e.target.classList.contains('cell-select')) {
+      applySelectColor(e.target);
+      const k = e.target.dataset.key;
+      if (k) {
+        if (!appData[k]) appData[k] = {};
+        appData[k].val = e.target.value;
+      }
+    }
+  });
+
+  document.addEventListener('input', e => {
+    if (e.target.classList.contains('cell-note')) {
+      const k = e.target.dataset.key;
+      if (k) {
+        if (!appData[k]) appData[k] = {};
+        appData[k].note = e.target.value;
+      }
+    }
+  });
+
+  setInterval(saveData, 60000);
+}
+
+function switchTab(mi) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===mi));
+  document.querySelectorAll('.month-sheet').forEach((s,i) => s.classList.toggle('active', i===mi));
+}
+
+init();
+</script>
+</body>
+</html>
